@@ -1,0 +1,16 @@
+{
+  "observacao": "O dataset_dir (Projects/Education/PhD/202508_zenodo) fica fora de Workspace/Data e continua lido pelo app do Drive.",
+  "conjuntos": {
+    "base": {
+      "padrao": true,
+      "ler": [
+        "sources/ibge/malha_municipal/2022/t0",
+        "sources/prefeituras_municipais/santa_cruz_do_sul/producao_carolina/scs_carolina/algebra_de_mapas",
+        "outputs/urb-frag"
+      ],
+      "escrever": [
+        "outputs/urb-frag"
+      ]
+    }
+  }
+}
