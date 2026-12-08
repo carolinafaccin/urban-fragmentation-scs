@@ -220,3 +220,6 @@ venv/
 __pycache__/
 .pytest_cache/
 .DS_Store
+
+# Instruções pessoais do Claude Code (fora do git)
+CLAUDE.local.md
