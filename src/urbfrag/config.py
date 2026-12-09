@@ -1,8 +1,8 @@
 """Paths: read from config/config.local.json (gitignored), like the other repositories.
 
 - dataset_dir  the thesis dataset (Zenodo). Downloaded there if the files are missing.
-- sources_dir      shared raw-data catalog (index variables by census tract, state municipalities)
-- outputs_dir     this project's outputs (tables, figures)
+- sources_dir  shared raw-data catalog (index variables by census tract, 2010 census tables, state municipalities)
+- outputs_dir  this project's outputs (tables, figures)
 """
 import json
 from pathlib import Path
@@ -17,6 +17,8 @@ DATASET_FILES = ["dados_ibge.gpkg", "dados_mapbiomas.gpkg", "dados_openstreetmap
 # Scored variables of the fragmentation index by 2010 census tract (the thesis' map-algebra input)
 INDEX = "prefeituras_municipais/santa_cruz_do_sul/producao_carolina/scs_carolina/algebra_de_mapas/v_scs_algebra.shp"
 STATE = "ibge/malha_municipal/2022/t0/RS_Municipios_2022.shp"
+# IBGE 2010 census tables by tract for Rio Grande do Sul, used to correct v07 and v24
+CENSUS_2010 = "ibge/censo/2010/agregados_por_setores/t0/RS_20260615.zip"
 CD_MUN = "4316808"
 
 
@@ -25,7 +27,7 @@ def load():
     cfg_path = ROOT / "config" / "config.local.json"
     if not cfg_path.exists():
         raise SystemExit(f"Missing {cfg_path.name}: copy config/config.local.json.example and set the folders.")
-    cfg = json.loads(cfg_path.read_text())
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     dataset_dir = Path(cfg["dataset_dir"])
     sources_dir = Path(cfg["sources_dir"]) if cfg.get("sources_dir") else None
     outputs_dir = Path(cfg["outputs_dir"])

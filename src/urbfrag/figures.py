@@ -82,7 +82,7 @@ def index_profile(t, out):
     W, H = 12, 6.4
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(W, H), gridspec_kw={"width_ratios": [1.1, 1]})
     fig.subplots_adjust(left=0.07, right=0.98, top=1 - (HEAD + 0.45) / H, bottom=(FOOT + 0.75) / H, wspace=0.22)
-    bins = np.arange(41, 61.5, 1)
+    bins = np.arange(np.floor(t["index"].min()), np.ceil(t["index"].max()) + 0.5, 1)
     for cls, (lo, hi) in {"Low": (0, 50), "Medium": (50, 55), "High": (55, 100)}.items():
         v = t.loc[t["class"] == cls, "index"]
         a1.hist(v, bins=bins, color=CLASS_COLORS[cls], edgecolor="white", linewidth=1.2, label=cls)
@@ -108,7 +108,7 @@ def index_profile(t, out):
     a2.legend(loc="upper right", fontsize=8.5, handlelength=1.1, ncol=3)
     style.header(fig, "How the index is built",
                  "Each variable is scored 20–100 by natural breaks (higher = more fragmentation); the index is their simple\n"
-                 "mean, split at 50 and 55. Environmental and social variables separate the classes most.")
+                 "mean, split at 50 and 55. The environmental, social and infrastructure scores rise most from low to high.")
     style.footer(fig)
     style.save(fig, out)
 
@@ -230,4 +230,37 @@ def map_location(state, ctx, ua, out):
     style.header(fig, "Santa Cruz do Sul, a medium-sized city",
                  "A tobacco-industry hub of about 133,000 people (2022) in the Rio Pardo valley, Rio Grande do Sul, Brazil.")
     style.footer(fig, style.SOURCE.replace("(City of", "and IBGE municipal boundaries (City of"))
+    style.save(fig, out)
+
+
+def map_before_after(t, ba, ctx, out):
+    """Classes of the index as published in the thesis and after the corrections, side by side."""
+    W, H = 12, 8.8
+    fig, axes = plt.subplots(1, 2, figsize=(W, H))
+    fig.subplots_adjust(left=0.04, right=0.99, top=1 - (HEAD + 1.15) / H, bottom=(FOOT + 0.2) / H, wspace=0.03)
+    g = t[["tract", "geometry"]].merge(ba, on="tract")
+    moved = g[g["class_thesis"].astype(str) != g["class"].astype(str)]
+    hw = ctx["highways"].clip(t.union_all().buffer(800))
+    for ax, col, title in [(axes[0], "class_thesis", "As published in the thesis"),
+                           (axes[1], "class", "Corrected (v02, v03, v05, v07, v24)")]:
+        for cls, color in CLASS_COLORS.items():
+            sub = g[g[col] == cls]
+            if len(sub):
+                sub.plot(ax=ax, color=color, linewidth=0)
+        g.boundary.plot(ax=ax, color="white", linewidth=0.4)
+        hw.plot(ax=ax, color=style.INK, linewidth=1.1)
+        _frame(ax, t.total_bounds, pad=200)
+        counts = g[col].value_counts()
+        ax.set_title(f"{title}\n" + ", ".join(f"{k.lower()} {counts.get(k, 0)}" for k in CLASS_COLORS),
+                     loc="left", fontsize=9.5, fontweight="semibold", color=style.INK)
+    moved.boundary.plot(ax=axes[1], color=style.INK, linewidth=1.3)
+    style.scalebar(axes[1], km=1, loc=(0.05, 0.03))
+    _legend(fig, [Patch(facecolor=c, label=k) for k, c in CLASS_COLORS.items()]
+            + [Patch(facecolor="white", edgecolor=style.INK, linewidth=1.3, label=f"Changed class ({len(moved)} tracts)")],
+            0.015, 1 - (HEAD - 0.05) / H, ncol=4, columnspacing=1.4)
+    style.header(fig, "The index before and after the corrections",
+                 f"Fixing five variables lowers the index by {-ba['change'].mean():.1f} points on average, mostly through water supply (v24).\n"
+                 f"With the thesis thresholds (50 and 55), {len(moved)} of the {len(g)} tracts move to a lower class; "
+                 f"the ranking barely changes (Spearman {ba[['index_thesis', 'index']].corr(method='spearman').iloc[0, 1]:.2f}).")
+    style.footer(fig, style.SOURCE.replace("OpenStreetMap)", "OpenStreetMap) and the IBGE Census 2010"))
     style.save(fig, out)

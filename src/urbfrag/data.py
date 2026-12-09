@@ -1,10 +1,11 @@
 """Load the thesis dataset (Zenodo) and the fragmentation-index variables."""
 import urllib.request
+import zipfile
 
 import geopandas as gpd
 import pandas as pd
 
-from .config import CD_MUN, CRS, DATASET_FILES, INDEX, STATE, ZENODO_RECORD
+from .config import CD_MUN, CENSUS_2010, CRS, DATASET_FILES, INDEX, STATE, ZENODO_RECORD
 
 YEARS = [1985, 1993, 2013, 2022]
 # Phases of the thesis
@@ -16,8 +17,8 @@ VARIABLES = {
     "v14": ("Landslide-prone area (%)", "Environmental"),
     "v15": ("Dwellings in flood areas (%)", "Environmental"),
     "v01": ("Population density", "Social"),
-    "v02": ("Commercial establishments (%)", "Social"),
-    "v03": ("Schools", "Social"),
+    "v02": ("Commercial units (%)", "Social"),
+    "v03": ("Educational units", "Social"),
     "v04": ("Dwellings within 1 km of a health post (%)", "Social"),
     "v05": ("White population (%)", "Social"),
     "v06": ("Residents per dwelling", "Social"),
@@ -104,6 +105,34 @@ def load_index(sources_dir):
     g = gpd.read_file(sources_dir / INDEX).to_crs(CRS)
     g = g[g[list(VARIABLES)].notna().all(axis=1)].copy()
     return g.rename(columns={"cd_geocodi": "tract", "nm_bairro": "neighborhood"})
+
+
+def _census_table(zf, name):
+    member = next(n for n in zf.namelist() if n.endswith(f"CSV/{name}_RS.csv"))
+    with zf.open(member) as f:
+        t = pd.read_csv(f, sep=";", encoding="latin-1", dtype={"Cod_setor": str})
+    t = t[t["Cod_setor"].str.startswith(CD_MUN)].set_index("Cod_setor")
+    return t.filter(regex=r"^V\d{3}$").apply(lambda c: pd.to_numeric(c.astype(str).str.replace(",", "."), errors="coerce"))
+
+
+def load_census_2010(sources_dir):
+    """Census 2010 variables by tract that replace two of the index layer's raw values (v07, v24).
+
+    - water_pct: % of permanent private dwellings supplied by the general water network (Domicilio01 V012 / V002)
+    - income10_pct: % of private households with per-capita income above 10 minimum wages (DomicilioRenda V013
+      over the households of the ten per-capita income brackets, V005-V014, the denominator of v08 in the layer)
+    """
+    path = None if sources_dir is None else sources_dir / CENSUS_2010
+    if path is None or not path.exists():
+        raise SystemExit(f"Missing the 2010 census tables ({CENSUS_2010} in sources_dir): they are needed to correct v07 and v24.")
+    with zipfile.ZipFile(path) as zf:
+        dom = _census_table(zf, "Domicilio01")
+        inc = _census_table(zf, "DomicilioRenda")
+    households = inc[[f"V{i:03d}" for i in range(5, 15)]].sum(axis=1)
+    out = pd.DataFrame({"water_pct": 100 * dom["V012"] / dom["V002"],
+                        "income10_pct": 100 * inc["V013"] / households.where(households > 0)})
+    out.index.name = "tract"
+    return out
 
 
 def load_state(sources_dir):

@@ -223,3 +223,6 @@ __pycache__/
 
 # Instruções pessoais do Claude Code (fora do git)
 CLAUDE.local.md
+
+# Data manifest of the local sync tool (names private folders)
+config/dados.json
