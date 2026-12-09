@@ -5,7 +5,7 @@ from .brand import *  # noqa: F401,F403  colors, data palettes, header, scalebar
 from .config import ROOT
 
 SOURCE = "Source: Faccin (2025), thesis dataset on Zenodo (City of Santa Cruz do Sul, IBGE, MapBiomas, OpenStreetMap)."
-REPO = "github.com/carolinafaccin/urb-frag"
+REPO = "github.com/carolinafaccin/urban-fragmentation-scs"
 
 
 def setup():

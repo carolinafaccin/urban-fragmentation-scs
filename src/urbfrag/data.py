@@ -50,7 +50,7 @@ def fetch_dataset(dataset_dir):
             continue
         url = f"https://zenodo.org/records/{ZENODO_RECORD}/files/{name}?download=1"
         print(f"downloading {name} from Zenodo")
-        req = urllib.request.Request(url, headers={"User-Agent": "urb-frag (github.com/carolinafaccin/urb-frag)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "urban-fragmentation-scs (github.com/carolinafaccin/urban-fragmentation-scs)"})
         with urllib.request.urlopen(req, timeout=300) as r:
             dest.write_bytes(r.read())
 
