@@ -1,4 +1,4 @@
-# URB-FRAG
+# URBAN-FRAGMENTATION-SCS
 
 **Sociospatial fragmentation in Santa Cruz do Sul, Brazil.** A reproducible analysis of the PhD thesis *Urbanização, fragmentação socioespacial e repercussões na paisagem da cidade média de Santa Cruz do Sul-RS* (Faccin, 2025, PROPUR/UFRGS): a fragmentation index built from 23 variables by census tract, urban growth since 1985 and the two housing products that drove it, gated communities and social housing subdivisions.
 
