@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the publication below."
+title: "urban-fragmentation-scs: the socio-spatial fragmentation index of Santa Cruz do Sul"
+authors:
+  - family-names: Faccin
+    given-names: Carolina
+repository-code: "https://github.com/carolinafaccin/urban-fragmentation-scs"
+license: GPL-3.0
+preferred-citation:
+  type: thesis
+  title: "Urbanização, fragmentação socioespacial e repercussões na paisagem da cidade média de Santa Cruz do Sul-RS"
+  authors:
+    - family-names: Faccin
+      given-names: Carolina
+  institution:
+    name: "Universidade Federal do Rio Grande do Sul (UFRGS)"
+  year: 2025
+  url: "https://lume.ufrgs.br/handle/10183/294929"
